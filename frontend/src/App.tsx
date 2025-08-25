@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import { Box, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import Header from './components/layout/Header';
@@ -7,17 +7,25 @@ import AuthForm from './components/auth/AuthForm';
 import ProductList from './components/products/ProductList';
 import AdminDashboard from './components/admin/AdminDashboard';
 
-const AppContainer = styled.div`
-  min-height: 100vh;
-  background-color: #f8f9fa;
-`;
-
-const MainContent = styled.main`
-  min-height: calc(100vh - 80px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#007bff',
+    },
+    secondary: {
+      main: '#6c757d',
+    },
+    success: {
+      main: '#28a745',
+    },
+    error: {
+      main: '#dc3545',
+    },
+    background: {
+      default: '#f8f9fa',
+    },
+  },
+});
 
 type Page = 'auth' | 'products' | 'admin';
 
@@ -32,12 +40,20 @@ const AppContent: React.FC = () => {
   // If user is not authenticated, show auth form
   if (!user) {
     return (
-      <AppContainer>
+      <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
         <Header onNavigate={handleNavigate} currentPage={currentPage} />
-        <MainContent>
+        <Box
+          component="main"
+          sx={{
+            minHeight: 'calc(100vh - 80px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <AuthForm />
-        </MainContent>
-      </AppContainer>
+        </Box>
+      </Box>
     );
   }
 
@@ -54,18 +70,21 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <AppContainer>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <Header onNavigate={handleNavigate} currentPage={currentPage} />
       {renderContent()}
-    </AppContainer>
+    </Box>
   );
 };
 
 const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

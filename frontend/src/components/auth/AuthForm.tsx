@@ -1,95 +1,15 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import {
+  Box,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  Alert,
+  Container,
+} from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../hooks/useAuth';
-
-const Container = styled.div`
-  max-width: 400px;
-  margin: 0 auto;
-  padding: 2rem;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-`;
-
-const Title = styled.h2`
-  text-align: center;
-  color: #333;
-  margin-bottom: 2rem;
-`;
-
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const Label = styled.label`
-  margin-bottom: 0.5rem;
-  color: #555;
-  font-weight: 500;
-`;
-
-const Input = styled.input`
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-  
-  &:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-  }
-`;
-
-const Button = styled.button`
-  padding: 0.75rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-  
-  &:hover {
-    background-color: #0056b3;
-  }
-  
-  &:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-`;
-
-const ErrorMessage = styled.div`
-  color: #dc3545;
-  margin-bottom: 1rem;
-  text-align: center;
-`;
-
-const ToggleText = styled.p`
-  text-align: center;
-  margin-top: 1rem;
-  color: #666;
-`;
-
-const ToggleLink = styled.button`
-  background: none;
-  border: none;
-  color: #007bff;
-  cursor: pointer;
-  text-decoration: underline;
-  
-  &:hover {
-    color: #0056b3;
-  }
-`;
 
 interface LoginForm {
   email: string;
@@ -141,48 +61,62 @@ const AuthForm: React.FC = () => {
   const password = watch('password');
 
   return (
-    <Container>
-      <Title>{isLogin ? 'Login' : 'Create Account'}</Title>
-      {error && <ErrorMessage>{error}</ErrorMessage>}
-      
-      <Form onSubmit={handleSubmit(onSubmit)}>
-        {!isLogin && (
-          <>
-            <FormGroup>
-              <Label htmlFor="firstName">First Name</Label>
-              <Input
+    <Container maxWidth="sm">
+      <Paper 
+        elevation={3} 
+        sx={{ 
+          p: 4, 
+          mt: 4, 
+          borderRadius: 2,
+          maxWidth: 400,
+          mx: 'auto'
+        }}
+      >
+        <Typography variant="h4" component="h2" align="center" gutterBottom>
+          {isLogin ? 'Login' : 'Create Account'}
+        </Typography>
+        
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+        
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {!isLogin && (
+            <>
+              <TextField
+                fullWidth
                 id="firstName"
-                type="text"
+                label="First Name"
+                variant="outlined"
                 {...registerField('firstName', {
                   required: 'First name is required',
                 })}
+                error={!!errors.firstName}
+                helperText={errors.firstName?.message}
               />
-              {errors.firstName && (
-                <ErrorMessage>{errors.firstName.message}</ErrorMessage>
-              )}
-            </FormGroup>
 
-            <FormGroup>
-              <Label htmlFor="lastName">Last Name</Label>
-              <Input
+              <TextField
+                fullWidth
                 id="lastName"
-                type="text"
+                label="Last Name"
+                variant="outlined"
                 {...registerField('lastName', {
                   required: 'Last name is required',
                 })}
+                error={!!errors.lastName}
+                helperText={errors.lastName?.message}
               />
-              {errors.lastName && (
-                <ErrorMessage>{errors.lastName.message}</ErrorMessage>
-              )}
-            </FormGroup>
-          </>
-        )}
+            </>
+          )}
 
-        <FormGroup>
-          <Label htmlFor="email">Email</Label>
-          <Input
+          <TextField
+            fullWidth
             id="email"
+            label="Email"
             type="email"
+            variant="outlined"
             {...registerField('email', {
               required: 'Email is required',
               pattern: {
@@ -190,15 +124,16 @@ const AuthForm: React.FC = () => {
                 message: 'Invalid email address',
               },
             })}
+            error={!!errors.email}
+            helperText={errors.email?.message}
           />
-          {errors.email && <ErrorMessage>{errors.email.message}</ErrorMessage>}
-        </FormGroup>
 
-        <FormGroup>
-          <Label htmlFor="password">Password</Label>
-          <Input
+          <TextField
+            fullWidth
             id="password"
+            label="Password"
             type="password"
+            variant="outlined"
             {...registerField('password', {
               required: 'Password is required',
               minLength: {
@@ -206,41 +141,58 @@ const AuthForm: React.FC = () => {
                 message: 'Password must be at least 6 characters',
               },
             })}
+            error={!!errors.password}
+            helperText={errors.password?.message}
           />
-          {errors.password && (
-            <ErrorMessage>{errors.password.message}</ErrorMessage>
-          )}
-        </FormGroup>
 
-        {!isLogin && (
-          <FormGroup>
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
-            <Input
+          {!isLogin && (
+            <TextField
+              fullWidth
               id="confirmPassword"
+              label="Confirm Password"
               type="password"
+              variant="outlined"
               {...registerField('confirmPassword', {
                 required: 'Please confirm your password',
                 validate: (value) =>
                   value === password || 'Passwords do not match',
               })}
+              error={!!errors.confirmPassword}
+              helperText={errors.confirmPassword?.message}
             />
-            {errors.confirmPassword && (
-              <ErrorMessage>{errors.confirmPassword.message}</ErrorMessage>
-            )}
-          </FormGroup>
-        )}
+          )}
 
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Please wait...' : isLogin ? 'Login' : 'Create Account'}
-        </Button>
-      </Form>
+          <Button 
+            type="submit" 
+            fullWidth
+            variant="contained"
+            disabled={loading}
+            sx={{ 
+              mt: 2,
+              py: 1.5,
+              fontSize: '1rem'
+            }}
+          >
+            {loading ? 'Please wait...' : isLogin ? 'Login' : 'Create Account'}
+          </Button>
+        </Box>
 
-      <ToggleText>
-        {isLogin ? "Don't have an account? " : 'Already have an account? '}
-        <ToggleLink type="button" onClick={toggleMode}>
-          {isLogin ? 'Sign up' : 'Login'}
-        </ToggleLink>
-      </ToggleText>
+        <Typography align="center" sx={{ mt: 2, color: 'text.secondary' }}>
+          {isLogin ? "Don't have an account? " : 'Already have an account? '}
+          <Button 
+            variant="text" 
+            onClick={toggleMode}
+            sx={{ 
+              textDecoration: 'underline',
+              minWidth: 'auto',
+              p: 0,
+              fontSize: 'inherit'
+            }}
+          >
+            {isLogin ? 'Sign up' : 'Login'}
+          </Button>
+        </Typography>
+      </Paper>
     </Container>
   );
 };

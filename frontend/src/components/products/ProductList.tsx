@@ -1,69 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import styled from 'styled-components';
+import {
+  Container,
+  Typography,
+  TextField,
+  Alert,
+  CircularProgress,
+  Box,
+} from '@mui/material';
 import ProductCard from './ProductCard';
 import type { Product } from '../../types';
 import { productsAPI } from '../../services/api';
-
-const Container = styled.div`
-  padding: 2rem;
-`;
-
-const Title = styled.h2`
-  color: #333;
-  margin-bottom: 2rem;
-  text-align: center;
-`;
-
-const SearchContainer = styled.div`
-  max-width: 500px;
-  margin: 0 auto 2rem auto;
-`;
-
-const SearchInput = styled.input`
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-  
-  &:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-  }
-`;
-
-const ProductGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
-`;
-
-const LoadingMessage = styled.div`
-  text-align: center;
-  color: #666;
-  font-size: 1.1rem;
-  margin: 2rem 0;
-`;
-
-const ErrorMessage = styled.div`
-  text-align: center;
-  color: #dc3545;
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
-  border-radius: 4px;
-  padding: 1rem;
-  margin: 2rem auto;
-  max-width: 500px;
-`;
-
-const NoProductsMessage = styled.div`
-  text-align: center;
-  color: #666;
-  font-size: 1.1rem;
-  margin: 2rem 0;
-`;
 
 const ProductList: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -107,39 +53,56 @@ const ProductList: React.FC = () => {
 
   if (loading) {
     return (
-      <Container>
-        <LoadingMessage>Loading products...</LoadingMessage>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+          <CircularProgress />
+          <Typography variant="h6" sx={{ ml: 2, color: 'text.secondary' }}>
+            Loading products...
+          </Typography>
+        </Box>
       </Container>
     );
   }
 
   if (error) {
     return (
-      <Container>
-        <ErrorMessage>{error}</ErrorMessage>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Alert severity="error" sx={{ maxWidth: 500, mx: 'auto' }}>
+          {error}
+        </Alert>
       </Container>
     );
   }
 
   return (
-    <Container>
-      <Title>Our Products</Title>
+    <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Typography variant="h4" component="h2" align="center" gutterBottom sx={{ color: 'text.primary', mb: 4 }}>
+        Our Products
+      </Typography>
       
-      <SearchContainer>
-        <SearchInput
-          type="text"
+      <Box sx={{ maxWidth: 500, mx: 'auto', mb: 4 }}>
+        <TextField
+          fullWidth
+          variant="outlined"
           placeholder="Search products..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-      </SearchContainer>
+      </Box>
 
       {filteredProducts.length === 0 ? (
-        <NoProductsMessage>
+        <Typography variant="h6" align="center" sx={{ color: 'text.secondary', mt: 4 }}>
           {searchTerm ? 'No products found matching your search.' : 'No products available.'}
-        </NoProductsMessage>
+        </Typography>
       ) : (
-        <ProductGrid>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: 3,
+            mt: 2
+          }}
+        >
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -147,7 +110,7 @@ const ProductList: React.FC = () => {
               onAddToCart={handleAddToCart}
             />
           ))}
-        </ProductGrid>
+        </Box>
       )}
     </Container>
   );

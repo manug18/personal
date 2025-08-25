@@ -1,74 +1,13 @@
 import React from 'react';
-import styled from 'styled-components';
+import {
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Button,
+  Box
+} from '@mui/material';
 import type { Product } from '../../types';
-
-const Card = styled.div`
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  transition: transform 0.2s ease;
-  
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-`;
-
-const ImageContainer = styled.div`
-  width: 100%;
-  height: 200px;
-  background-color: #f8f9fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6c757d;
-  font-size: 0.9rem;
-`;
-
-const Content = styled.div`
-  padding: 1rem;
-`;
-
-const Name = styled.h3`
-  margin: 0 0 0.5rem 0;
-  color: #333;
-  font-size: 1.1rem;
-`;
-
-const Description = styled.p`
-  margin: 0 0 1rem 0;
-  color: #666;
-  font-size: 0.9rem;
-  line-height: 1.4;
-`;
-
-const Price = styled.div`
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #28a745;
-  margin-bottom: 1rem;
-`;
-
-const AddToCartButton = styled.button`
-  width: 100%;
-  padding: 0.75rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1rem;
-  
-  &:hover {
-    background-color: #0056b3;
-  }
-  
-  &:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-`;
 
 interface ProductCardProps {
   product: Product;
@@ -83,32 +22,60 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart }) => {
   };
 
   return (
-    <Card>
-      <ImageContainer>
-        {product.imageUrl ? (
-          <img 
-            src={product.imageUrl} 
-            alt={product.name}
-            style={{ 
-              width: '100%', 
-              height: '100%', 
-              objectFit: 'cover' 
-            }}
-          />
-        ) : (
-          'No image available'
-        )}
-      </ImageContainer>
-      <Content>
-        <Name>{product.name}</Name>
-        <Description>{product.description}</Description>
-        <Price>${product.price.toFixed(2)}</Price>
+    <Card 
+      sx={{ 
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+          boxShadow: 4
+        }
+      }}
+    >
+      {product.imageUrl ? (
+        <CardMedia
+          component="img"
+          height="200"
+          image={product.imageUrl}
+          alt={product.name}
+        />
+      ) : (
+        <Box
+          sx={{
+            height: 200,
+            bgcolor: 'grey.100',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'text.secondary'
+          }}
+        >
+          <Typography variant="body2">No image available</Typography>
+        </Box>
+      )}
+      <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        <Typography variant="h6" component="h3" gutterBottom>
+          {product.name}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2, flexGrow: 1 }}>
+          {product.description}
+        </Typography>
+        <Typography variant="h6" color="success.main" sx={{ fontWeight: 'bold', mb: 2 }}>
+          ${product.price.toFixed(2)}
+        </Typography>
         {onAddToCart && (
-          <AddToCartButton onClick={handleAddToCart}>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={handleAddToCart}
+            sx={{ mt: 'auto' }}
+          >
             Add to Cart
-          </AddToCartButton>
+          </Button>
         )}
-      </Content>
+      </CardContent>
     </Card>
   );
 };
