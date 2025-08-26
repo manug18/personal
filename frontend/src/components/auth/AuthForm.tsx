@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import {
   Box,
-  Paper,
-  Typography,
+  Container,
   TextField,
   Button,
+  Typography,
   Alert,
-  Container,
+  Paper,
+  Divider,
+  Stack,
 } from '@mui/material';
+import { Google as GoogleIcon, GitHub as GitHubIcon } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -60,18 +63,13 @@ const AuthForm: React.FC = () => {
 
   const password = watch('password');
 
+  const handleOAuthLogin = (provider: string) => {
+    window.location.href = `http://localhost:8080/oauth2/authorize/${provider}`;
+  };
+
   return (
-    <Container maxWidth="sm">
-      <Paper 
-        elevation={3} 
-        sx={{ 
-          p: 4, 
-          mt: 4, 
-          borderRadius: 2,
-          maxWidth: 400,
-          mx: 'auto'
-        }}
-      >
+    <Container maxWidth="sm" sx={{ mt: 4 }}>
+      <Paper elevation={3} sx={{ p: 4 }}>
         <Typography variant="h4" component="h2" align="center" gutterBottom>
           {isLogin ? 'Login' : 'Create Account'}
         </Typography>
@@ -82,112 +80,128 @@ const AuthForm: React.FC = () => {
           </Alert>
         )}
         
-        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {isLogin && (
+          <Box sx={{ mb: 3 }}>
+            <Stack spacing={2}>
+              <Button
+                variant="outlined"
+                fullWidth
+                startIcon={<GoogleIcon />}
+                onClick={() => handleOAuthLogin('google')}
+                sx={{ py: 1.5 }}
+              >
+                Continue with Google
+              </Button>
+              <Button
+                variant="outlined"
+                fullWidth
+                startIcon={<GitHubIcon />}
+                onClick={() => handleOAuthLogin('github')}
+                sx={{ py: 1.5 }}
+              >
+                Continue with GitHub
+              </Button>
+            </Stack>
+            
+            <Box sx={{ my: 2 }}>
+              <Divider>
+                <Typography variant="body2" color="textSecondary">
+                  or
+                </Typography>
+              </Divider>
+            </Box>
+          </Box>
+        )}
+        
+        <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ mt: 1 }}>
           {!isLogin && (
-            <>
+            <Stack spacing={2} sx={{ mb: 2 }}>
               <TextField
                 fullWidth
-                id="firstName"
                 label="First Name"
-                variant="outlined"
+                error={!!errors.firstName}
+                helperText={errors.firstName?.message}
                 {...registerField('firstName', {
                   required: 'First name is required',
                 })}
-                error={!!errors.firstName}
-                helperText={errors.firstName?.message}
               />
-
+              
               <TextField
                 fullWidth
-                id="lastName"
                 label="Last Name"
-                variant="outlined"
+                error={!!errors.lastName}
+                helperText={errors.lastName?.message}
                 {...registerField('lastName', {
                   required: 'Last name is required',
                 })}
-                error={!!errors.lastName}
-                helperText={errors.lastName?.message}
               />
-            </>
+            </Stack>
           )}
 
-          <TextField
-            fullWidth
-            id="email"
-            label="Email"
-            type="email"
-            variant="outlined"
-            {...registerField('email', {
-              required: 'Email is required',
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: 'Invalid email address',
-              },
-            })}
-            error={!!errors.email}
-            helperText={errors.email?.message}
-          />
-
-          <TextField
-            fullWidth
-            id="password"
-            label="Password"
-            type="password"
-            variant="outlined"
-            {...registerField('password', {
-              required: 'Password is required',
-              minLength: {
-                value: 6,
-                message: 'Password must be at least 6 characters',
-              },
-            })}
-            error={!!errors.password}
-            helperText={errors.password?.message}
-          />
-
-          {!isLogin && (
+          <Stack spacing={2}>
             <TextField
               fullWidth
-              id="confirmPassword"
-              label="Confirm Password"
-              type="password"
-              variant="outlined"
-              {...registerField('confirmPassword', {
-                required: 'Please confirm your password',
-                validate: (value) =>
-                  value === password || 'Passwords do not match',
+              label="Email"
+              type="email"
+              error={!!errors.email}
+              helperText={errors.email?.message}
+              {...registerField('email', {
+                required: 'Email is required',
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: 'Invalid email address',
+                },
               })}
-              error={!!errors.confirmPassword}
-              helperText={errors.confirmPassword?.message}
             />
-          )}
 
-          <Button 
-            type="submit" 
-            fullWidth
-            variant="contained"
-            disabled={loading}
-            sx={{ 
-              mt: 2,
-              py: 1.5,
-              fontSize: '1rem'
-            }}
-          >
-            {loading ? 'Please wait...' : isLogin ? 'Login' : 'Create Account'}
-          </Button>
+            <TextField
+              fullWidth
+              label="Password"
+              type="password"
+              error={!!errors.password}
+              helperText={errors.password?.message}
+              {...registerField('password', {
+                required: 'Password is required',
+                minLength: {
+                  value: 6,
+                  message: 'Password must be at least 6 characters',
+                },
+              })}
+            />
+
+            {!isLogin && (
+              <TextField
+                fullWidth
+                label="Confirm Password"
+                type="password"
+                error={!!errors.confirmPassword}
+                helperText={errors.confirmPassword?.message}
+                {...registerField('confirmPassword', {
+                  required: 'Please confirm your password',
+                  validate: (value) =>
+                    value === password || 'Passwords do not match',
+                })}
+              />
+            )}
+
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              disabled={loading}
+              sx={{ mt: 3, mb: 2, py: 1.5 }}
+            >
+              {loading ? 'Please wait...' : isLogin ? 'Login' : 'Create Account'}
+            </Button>
+          </Stack>
         </Box>
 
-        <Typography align="center" sx={{ mt: 2, color: 'text.secondary' }}>
+        <Typography align="center" sx={{ mt: 2 }}>
           {isLogin ? "Don't have an account? " : 'Already have an account? '}
-          <Button 
-            variant="text" 
+          <Button
+            variant="text"
             onClick={toggleMode}
-            sx={{ 
-              textDecoration: 'underline',
-              minWidth: 'auto',
-              p: 0,
-              fontSize: 'inherit'
-            }}
+            sx={{ textTransform: 'none' }}
           >
             {isLogin ? 'Sign up' : 'Login'}
           </Button>

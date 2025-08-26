@@ -114,12 +114,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     dispatch({ type: 'CLEAR_ERROR' });
   };
 
+  const setToken = (token: string) => {
+    localStorage.setItem('token', token);
+    // Trigger re-fetch of user profile
+    authAPI
+      .getProfile()
+      .then((user) => {
+        dispatch({
+          type: 'AUTH_SUCCESS',
+          payload: { user, token },
+        });
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+        dispatch({ type: 'LOGOUT' });
+      });
+  };
+
   const value: AuthContextType = {
     ...state,
     login,
     register,
     logout,
     clearError,
+    setToken,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

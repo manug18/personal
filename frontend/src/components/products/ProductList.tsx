@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Container,
-  Typography,
-  TextField,
-  Alert,
-  CircularProgress,
-  Box,
+import { 
+  Container, 
+  Typography, 
+  TextField, 
+  Alert, 
+  CircularProgress, 
+  Box 
 } from '@mui/material';
 import ProductCard from './ProductCard';
 import type { Product } from '../../types';
@@ -56,7 +56,7 @@ const ProductList: React.FC = () => {
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
           <CircularProgress />
-          <Typography variant="h6" sx={{ ml: 2, color: 'text.secondary' }}>
+          <Typography variant="body1" sx={{ ml: 2, color: 'text.secondary' }}>
             Loading products...
           </Typography>
         </Box>
@@ -76,7 +76,7 @@ const ProductList: React.FC = () => {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h2" align="center" gutterBottom sx={{ color: 'text.primary', mb: 4 }}>
+      <Typography variant="h4" component="h2" textAlign="center" gutterBottom sx={{ color: '#333', mb: 4 }}>
         Our Products
       </Typography>
       
@@ -91,18 +91,16 @@ const ProductList: React.FC = () => {
       </Box>
 
       {filteredProducts.length === 0 ? (
-        <Typography variant="h6" align="center" sx={{ color: 'text.secondary', mt: 4 }}>
+        <Typography variant="body1" textAlign="center" sx={{ color: 'text.secondary', my: 4 }}>
           {searchTerm ? 'No products found matching your search.' : 'No products available.'}
         </Typography>
       ) : (
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: 3,
-            mt: 2
-          }}
-        >
+        <Box sx={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
+          gap: 3, 
+          mt: 2 
+        }}>
           {filteredProducts.map((product) => (
             <ProductCard
               key={product.id}

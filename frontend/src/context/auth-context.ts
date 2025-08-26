@@ -13,6 +13,7 @@ export interface AuthContextType extends AuthState {
   register: (firstName: string, lastName: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   clearError: () => void;
+  setToken: (token: string) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
