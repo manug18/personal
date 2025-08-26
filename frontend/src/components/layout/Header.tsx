@@ -1,97 +1,84 @@
 import React from 'react';
-import { 
-  AppBar, 
-  Toolbar, 
-  Typography, 
-  Button, 
-  Box,
-  Container
-} from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
-interface HeaderProps {
-  onNavigate: (page: string) => void;
-  currentPage: string;
-}
-
-const Header: React.FC<HeaderProps> = ({ onNavigate, currentPage }) => {
+const Header: React.FC = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logout();
-    onNavigate('auth');
+    navigate('/login');
   };
 
   if (!user) {
     return (
-      <AppBar position="static" sx={{ bgcolor: '#343a40' }}>
-        <Container maxWidth="xl">
-          <Toolbar>
-            <Typography variant="h6" component="h1" sx={{ flexGrow: 1, fontWeight: 'bold' }}>
-              E-Commerce Store
-            </Typography>
-            <Button 
-              color="inherit" 
-              onClick={() => onNavigate('auth')}
-              sx={{ '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}
-            >
-              Login / Register
-            </Button>
-          </Toolbar>
-        </Container>
+      <AppBar position="static" sx={{ backgroundColor: '#343a40' }}>
+        <Toolbar sx={{ justifyContent: 'space-between' }}>
+          <Typography variant="h6" component="h1" sx={{ fontWeight: 'bold' }}>
+            E-Commerce Store
+          </Typography>
+          <Button 
+            color="inherit" 
+            onClick={() => navigate('/login')}
+            sx={{ '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' } }}
+          >
+            Login / Register
+          </Button>
+        </Toolbar>
       </AppBar>
     );
   }
 
   return (
-    <AppBar position="static" sx={{ bgcolor: '#343a40' }}>
-      <Container maxWidth="xl">
-        <Toolbar>
-          <Typography variant="h6" component="h1" sx={{ flexGrow: 1, fontWeight: 'bold' }}>
-            E-Commerce Store
-          </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Button
+    <AppBar position="static" sx={{ backgroundColor: '#343a40' }}>
+      <Toolbar sx={{ justifyContent: 'space-between' }}>
+        <Typography variant="h6" component="h1" sx={{ fontWeight: 'bold' }}>
+          E-Commerce Store
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Button 
+            color="inherit" 
+            onClick={() => navigate('/')}
+            sx={{ 
+              backgroundColor: location.pathname === '/' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
+              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' }
+            }}
+          >
+            Products
+          </Button>
+          {user.role === 'ADMIN' && (
+            <Button 
               color="inherit"
-              onClick={() => onNavigate('products')}
-              sx={{
-                bgcolor: currentPage === 'products' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
-                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' }
+              onClick={() => navigate('/admin')}
+              sx={{ 
+                backgroundColor: location.pathname === '/admin' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
+                '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)' }
               }}
             >
-              Products
+              Admin
             </Button>
-            {user.role === 'ADMIN' && (
-              <Button
-                color="inherit"
-                onClick={() => onNavigate('admin')}
-                sx={{
-                  bgcolor: currentPage === 'admin' ? 'rgba(255, 255, 255, 0.2)' : 'transparent',
-                  '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' }
-                }}
-              >
-                Admin
-              </Button>
-            )}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 2 }}>
-              <Typography sx={{ fontWeight: 500 }}>
-                Welcome, {user.firstName}!
-              </Typography>
-              <Button
-                variant="contained"
-                color="error"
-                onClick={handleLogout}
-                sx={{ 
-                  bgcolor: '#dc3545',
-                  '&:hover': { bgcolor: '#c82333' }
-                }}
-              >
-                Logout
-              </Button>
-            </Box>
+          )}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, ml: 2 }}>
+            <Typography sx={{ fontWeight: 500 }}>
+              Welcome, {user.firstName}!
+            </Typography>
+            <Button 
+              variant="contained"
+              color="error"
+              onClick={handleLogout}
+              sx={{ 
+                backgroundColor: '#dc3545',
+                '&:hover': { backgroundColor: '#c82333' }
+              }}
+            >
+              Logout
+            </Button>
           </Box>
-        </Toolbar>
-      </Container>
+        </Box>
+      </Toolbar>
     </AppBar>
   );
 };
